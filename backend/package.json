@@ -1,0 +1,15 @@
+{
+  "name": "swot-workshop-backend",
+  "version": "1.0.0",
+  "description": "Backend API for SWOT/TOWS Workshop tool — shared, persistent, multi-device data store",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "cors": "^2.8.5"
+  }
+}

@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>SWOT Workshop</title>
+<style>
+  :root{
+    --navy:#1e3a5f; --navy-light:#93c5fd;
+    --bg:#f1f5f9;
+    --green:#15803d; --green-bg:#f0fdf4; --green-border:#86efac; --green-tag:#dcfce7;
+    --red:#b91c1c; --red-bg:#fef2f2; --red-border:#fca5a5; --red-tag:#fee2e2;
+    --blue:#1d4ed8; --blue-bg:#eff6ff; --blue-border:#93c5fd; --blue-tag:#dbeafe;
+    --amber:#b45309; --amber-bg:#fffbeb; --amber-border:#fcd34d; --amber-tag:#fef3c7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);font-family:'Sarabun','Noto Sans Thai',sans-serif;color:#1e293b;}
+  textarea:focus, input:focus{outline:2px solid #93c5fd;outline-offset:0;}
+  button{font-family:inherit;}
+
+  .header{background:var(--navy);padding:13px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+  .header h1{color:white;font-weight:800;font-size:15px;margin:0;}
+  .header .sub{color:var(--navy-light);font-size:11px;margin-top:1px;}
+  .header-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .pill{background:rgba(255,255,255,0.15);color:white;border-radius:20px;padding:3px 10px;font-size:12px;}
+  .btn-green{background:var(--green);color:white;border:none;border-radius:20px;padding:4px 12px;font-size:11px;cursor:pointer;font-weight:700;}
+  .btn-pill{background:rgba(255,255,255,0.15);color:white;border:none;border-radius:20px;padding:3px 10px;font-size:11px;cursor:pointer;}
+
+  .banner{background:var(--blue-bg);border-bottom:1px solid var(--blue-border);padding:6px 18px;font-size:11px;color:var(--blue);text-align:center;}
+
+  .tabs{background:white;display:flex;border-bottom:2px solid #e2e8f0;overflow-x:auto;}
+  .tab-btn{flex:1;min-width:72px;padding:9px 4px;border:none;background:none;cursor:pointer;font-size:11px;font-weight:500;color:#94a3b8;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;}
+  .tab-btn.active{font-weight:800;color:var(--navy);border-bottom:3px solid var(--navy);}
+  .tab-btn .sub{font-size:9px;opacity:.65;}
+
+  .container{padding:14px;max-width:640px;margin:0 auto;}
+  .card{background:white;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+  .cat-btn{padding:8px 10px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;background:white;text-align:left;font-family:inherit;}
+  .cat-btn span{font-weight:700;color:#334155;font-size:13px;}
+
+  .factor-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+  .factor-chip{padding:3px 9px;border-radius:20px;border:1.5px solid #e2e8f0;background:white;color:#475569;font-size:11px;cursor:pointer;font-family:inherit;}
+  .factor-chip.active{font-weight:700;}
+
+  textarea.item-input{width:100%;padding:9px 11px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;line-height:1.5;resize:vertical;font-family:inherit;color:#1e293b;outline:none;margin-bottom:8px;}
+  .add-btn{width:100%;padding:10px;border:none;border-radius:8px;background:#e2e8f0;color:#94a3b8;font-size:13px;font-weight:700;cursor:not-allowed;}
+  .add-btn.ready{cursor:pointer;}
+
+  .item-row{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;margin-bottom:4px;border:1px solid #e2e8f0;}
+  .item-idx{font-size:11px;color:#94a3b8;font-weight:700;min-width:20px;padding-top:2px;}
+  .item-text{font-size:13px;color:#1e293b;line-height:1.5;word-break:break-word;}
+  .tag-row{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+  .tag{border-radius:4px;padding:1px 6px;font-size:10px;font-weight:700;}
+  .tag.plain{background:white;color:#64748b;font-weight:400;}
+  .del-btn{background:none;border:none;cursor:pointer;color:#fca5a5;font-size:16px;padding:0;line-height:1;flex-shrink:0;margin-top:2px;}
+
+  .name-input{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:15px;font-family:inherit;outline:none;}
+
+  .vote-item{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #f1f5f9;}
+  .vote-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+  .rate-grid{display:flex;gap:4px;}
+  .rate-btn{flex:1;height:34px;border:2px solid #e2e8f0;border-radius:7px;background:white;color:#94a3b8;font-weight:800;font-size:13px;cursor:pointer;}
+  .weight-ctl{display:flex;gap:4px;align-items:center;}
+  .wt-btn{width:30px;height:30px;border:1.5px solid #e2e8f0;border-radius:7px;background:white;cursor:pointer;font-weight:800;font-size:16px;}
+  .wt-val{min-width:26px;text-align:center;font-weight:800;font-size:18px;color:var(--navy);}
+
+  .submit-btn{width:100%;padding:14px;border:none;border-radius:12px;background:#cbd5e1;color:white;font-size:15px;font-weight:800;cursor:not-allowed;}
+  .submit-btn.ready{background:var(--navy);cursor:pointer;box-shadow:0 4px 16px rgba(30,58,95,0.3);}
+
+  .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+  .metric-card{background:white;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.07);text-align:center;}
+
+  .table-row{display:grid;grid-template-columns:1fr 36px 52px 52px 52px;gap:3px;padding:7px 0;border-bottom:1px solid #f8fafc;align-items:center;}
+  .table-head{display:grid;grid-template-columns:1fr 36px 52px 52px 52px;gap:3px;margin-bottom:6px;}
+  .table-head div{font-size:10px;font-weight:700;color:#94a3b8;text-align:center;}
+  .table-head div:first-child{text-align:left;}
+
+  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1e293b;color:white;padding:9px 22px;border-radius:40px;font-size:13px;font-weight:600;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.2);white-space:nowrap;pointer-events:none;display:none;}
+
+  .empty-state{text-align:center;color:#94a3b8;padding:32px;background:white;border-radius:14px;}
+  .empty-state .emoji{font-size:40px;}
+
+  .history-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #f8fafc;align-items:flex-start;}
+  .voter-row{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #f8fafc;align-items:center;}
+  .voter-avatar{width:24px;height:24px;border-radius:50%;background:var(--navy);color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+
+  .loading-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;}
+  .conn-banner{background:#fef2f2;border-bottom:1px solid #fca5a5;padding:6px 18px;font-size:11px;color:#b91c1c;text-align:center;}
+
+  @media (max-width:420px){
+    .table-row, .table-head{grid-template-columns:1fr 30px 44px 44px 44px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+<div id="connBanner" class="conn-banner" style="display:none;">⚠️ ไม่สามารถเชื่อมต่อ backend ได้ — ตรวจสอบว่า server กำลังรันอยู่ที่ <code id="apiBaseLabel"></code></div>
+
+<div class="header">
+  <div>
+    <h1>🏥 SWOT Workshop</h1>
+    <div class="sub">IFE/EFE · TOWS · IE Matrix · Spider</div>
+  </div>
+  <div class="header-actions">
+    <div class="pill">👥<span id="voterCountPill">0</span></div>
+    <div class="pill">📋<span id="itemCountPill">0</span></div>
+    <button class="btn-green" id="exportBtn">📥 Export CSV</button>
+    <button class="btn-pill" id="syncBtn">💾 Sync</button>
+  </div>
+</div>
+
+<div class="banner">ข้อมูลซิงค์อัตโนมัติทุก 5 วินาที จากเซิร์ฟเวอร์กลาง — ทุกเครื่องเห็นข้อมูลเดียวกัน ไม่ต้องล็อกอิน</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="input"><div>✏️ กรอกปัจจัย</div><div class="sub">Facilitator</div></button>
+  <button class="tab-btn" data-tab="vote"><div>⭐ โหวตคะแนน</div><div class="sub">ทุกคนร่วม</div></button>
+  <button class="tab-btn" data-tab="result"><div>📊 ผลสรุป</div><div class="sub">TOWS+IE+Spider</div></button>
+  <button class="tab-btn" data-tab="history"><div>📜 ประวัติ</div><div class="sub">ข้อมูลถาวร</div></button>
+</div>
+
+<div class="container" id="container">
+  <div class="loading-screen"><div style="text-align:center;"><div style="font-size:40px;">⏳</div><div style="color:#64748b;margin-top:8px;">กำลังโหลดข้อมูล…</div></div></div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────────────────────
+// CONFIG — point this at your running backend (see backend/server.js)
+// ──────────────────────────────────────────────────────────────────────────
+const API_BASE = (window.SWOT_API_BASE) || "http://localhost:4000";
+document.getElementById("apiBaseLabel").textContent = API_BASE;
+
+const IFE_CATS = [
+  { key:"strength",    label:"จุดแข็ง",  icon:"💪", color:"#15803d", bg:"#f0fdf4", border:"#86efac", tag:"#dcfce7" },
+  { key:"weakness",    label:"จุดอ่อน",  icon:"⚠️", color:"#b91c1c", bg:"#fef2f2", border:"#fca5a5", tag:"#fee2e2" },
+];
+const EFE_CATS = [
+  { key:"opportunity", label:"โอกาส",    icon:"🚀", color:"#1d4ed8", bg:"#eff6ff", border:"#93c5fd", tag:"#dbeafe" },
+  { key:"threat",      label:"อุปสรรค", icon:"🛡️", color:"#b45309", bg:"#fffbeb", border:"#fcd34d", tag:"#fef3c7" },
+];
+const ALL_CATS = [...IFE_CATS, ...EFE_CATS];
+const F7S   = ["Strategy","Structure","System","Staff","Skill","Style","Shared Values"];
+const FPEST = ["Political","Economic","Social","Technology","Health","Environment","People"];
+const THRESHOLD = 3.0;
+const fmt2 = v => Number(v||0).toFixed(2);
+
+const INTERPS = [
+  { min:4.0, label:"ดีเยี่ยม",         color:"#15803d" },
+  { min:3.0, label:"ดีกว่าค่าเฉลี่ย",  color:"#16a34a" },
+  { min:2.5, label:"ค่าเฉลี่ย",         color:"#ca8a04" },
+  { min:2.0, label:"ต่ำกว่าค่าเฉลี่ย", color:"#ea580c" },
+  { min:0,   label:"ต้องพัฒนาด่วน",    color:"#b91c1c" },
+];
+const getInterp = s => [...INTERPS].reverse().find(r => s >= r.min) || INTERPS[INTERPS.length-1];
+
+// ── App state ────────────────────────────────────────────────────────────────
+let state = { ifeItems:[], efeItems:[], votes:{}, history:[] };
+let currentTab = "input";
+let loading = true;
+let pollTimer = null;
+
+// transient per-tab UI state (kept outside `state`, never overwritten by polling)
+const ui = {
+  input: { ife: { cat:"strength", factor:"", text:"" }, efe: { cat:"opportunity", factor:"", text:"" } },
+  vote:  { name:"", ratings:{}, done:false, lastName:"" },
+};
+
+// ── API helpers ──────────────────────────────────────────────────────────────
+async function apiGet(path){
+  const res = await fetch(API_BASE+path);
+  if(!res.ok) throw new Error((await safeJson(res))?.error || "request failed");
+  return res.json();
+}
+async function apiPost(path, body){
+  const res = await fetch(API_BASE+path, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body||{}) });
+  if(!res.ok) throw new Error((await safeJson(res))?.error || "request failed");
+  return res.json();
+}
+async function apiDelete(path){
+  const res = await fetch(API_BASE+path, { method:"DELETE" });
+  if(!res.ok) throw new Error((await safeJson(res))?.error || "request failed");
+  return res.json();
+}
+async function safeJson(res){ try{ return await res.json(); }catch{ return null; } }
+
+function setConnError(on){
+  document.getElementById("connBanner").style.display = on ? "block" : "none";
+}
+
+// ── Math (mirrors backend) ──────────────────────────────────────────────────
+function aggregate(items, votes) {
+  if (!items.length) return [];
+  const voterNames = [...new Set(items.flatMap(i => (votes[i.id]||[]).map(v=>v.name)))];
+  const normMap = {};
+  items.forEach(i => { normMap[i.id] = []; });
+  voterNames.forEach(name => {
+    const vv = items.map(i => ({ id:i.id, v:(votes[i.id]||[]).find(v=>v.name===name) })).filter(x=>x.v);
+    const sum = vv.reduce((s,x)=>s+x.v.rawWeight,0);
+    vv.forEach(x => normMap[x.id].push(sum>0 ? x.v.rawWeight/sum : 0));
+  });
+  return items.map(item => {
+    const vs = votes[item.id]||[];
+    const avgRating = vs.length ? vs.reduce((s,v)=>s+v.rating,0)/vs.length : 0;
+    const nws = normMap[item.id]||[];
+    const avgNormW = nws.length ? nws.reduce((s,w)=>s+w,0)/nws.length : 0;
+    return { ...item, avgRating, avgNormW, weighted: avgNormW*avgRating, voteCount: vs.length };
+  });
+}
+const mTotal = items => items.reduce((s,i)=>s+(i.weighted||0),0);
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+let toastTimer = null;
+function showToast(msg, dur=2200){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ el.style.display="none"; }, dur);
+}
+
+// ── Polling / sync ───────────────────────────────────────────────────────────
+async function refreshData(){
+  try{
+    const data = await apiGet("/api/data");
+    state = data;
+    setConnError(false);
+    loading = false;
+    render();
+  }catch(err){
+    console.error(err);
+    setConnError(true);
+    loading = false;
+    render();
+  }
+}
+function startPolling(){
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(refreshData, 5000);
+}
+
+// ── Actions ──────────────────────────────────────────────────────────────────
+async function addItem(side){
+  const u = ui.input[side];
+  const text = u.text.trim();
+  if(!text) return;
+  try{
+    await apiPost("/api/items", { side, catKey:u.cat, text, factor:u.factor });
+    u.text = ""; u.factor = "";
+    showToast("✅ บันทึกปัจจัยแล้ว");
+    refreshData();
+  }catch(err){ showToast("⚠️ บันทึกไม่สำเร็จ"); }
+}
+async function deleteItem(id){
+  if(!confirm("ยืนยันลบปัจจัยนี้?")) return;
+  try{
+    await apiDelete("/api/items/"+id);
+    showToast("🗑️ ลบแล้ว");
+    refreshData();
+  }catch(err){ showToast("⚠️ ลบไม่สำเร็จ"); }
+}
+async function submitVotes(){
+  const name = ui.vote.name.trim();
+  if(!name) return;
+  const allItems = [...state.ifeItems, ...state.efeItems];
+  if(!allItems.length) return;
+  const ratings = {};
+  allItems.forEach(item=>{
+    const r = ui.vote.ratings[item.id] || { rating:3, rawWeight:5 };
+    ratings[item.id] = r;
+  });
+  try{
+    await apiPost("/api/votes", { name, ratings });
+    ui.vote.lastName = name;
+    ui.vote.done = true;
+    showToast(`✅ บันทึกคะแนนของ ${name} แล้ว!`, 3000);
+    refreshData();
+  }catch(err){ showToast("⚠️ บันทึกคะแนนไม่สำเร็จ"); }
+}
+async function clearAll(){
+  if(!confirm("ยืนยันลบข้อมูลทั้งหมด? การกระทำนี้ย้อนกลับไม่ได้")) return;
+  try{
+    await apiPost("/api/reset", {});
+    showToast("🗑️ ล้างข้อมูลทั้งหมดแล้ว");
+    refreshData();
+  }catch(err){ showToast("⚠️ ล้างข้อมูลไม่สำเร็จ"); }
+}
+function exportCSV(){
+  window.open(API_BASE+"/api/export.csv", "_blank");
+}
+
+// ── Render helpers ───────────────────────────────────────────────────────────
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function renderInputSide(side){
+  const cats = side==="ife" ? IFE_CATS : EFE_CATS;
+  const factors = side==="ife" ? F7S : FPEST;
+  const u = ui.input[side];
+  const ci = cats.find(c=>c.key===u.cat) || cats[0];
+  const items = side==="ife" ? state.ifeItems : state.efeItems;
+  const title = side==="ife" ? "🏠 ปัจจัยภายใน (IFE)" : "🌍 ปัจจัยภายนอก (EFE)";
+
+  const catBtns = cats.map(c => `
+    <button type="button" class="cat-btn" data-action="set-cat" data-side="${side}" data-cat="${c.key}"
+      style="border-color:${u.cat===c.key?c.color:'#e2e8f0'};background:${u.cat===c.key?c.bg:'white'};">
+      <span style="color:${u.cat===c.key?c.color:'#334155'};">${c.icon} ${esc(c.label)}</span>
+    </button>`).join("");
+
+  const factorChips = factors.map(f => `
+    <button type="button" class="factor-chip ${u.factor===f?'active':''}" data-action="set-factor" data-side="${side}" data-factor="${esc(f)}"
+      style="border-color:${u.factor===f?ci.color:'#e2e8f0'};background:${u.factor===f?ci.bg:'white'};color:${u.factor===f?ci.color:'#475569'};">
+      ${esc(f)}
+    </button>`).join("");
+
+  const itemRows = items.map((item, idx) => {
+    const c = cats.find(x=>x.key===item.catKey) || cats[0];
+    return `
+      <div class="item-row" style="background:${c.bg};border-color:${c.border};">
+        <span class="item-idx">${idx+1}.</span>
+        <div style="flex:1;">
+          <div class="item-text">${esc(item.text)}</div>
+          <div class="tag-row">
+            <span class="tag" style="background:${c.tag};color:${c.color};">${c.icon}${esc(c.label)}</span>
+            ${item.factor ? `<span class="tag plain">${esc(item.factor)}</span>` : ""}
+          </div>
+        </div>
+        <button type="button" class="del-btn" data-action="delete-item" data-id="${item.id}">✕</button>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="card">
+      <div style="font-weight:800;font-size:14px;margin-bottom:10px;">
+        ${title} <span style="margin-left:8px;font-size:11px;font-weight:400;color:#94a3b8;">${items.length} รายการ</span>
+      </div>
+      <div class="cat-grid">${catBtns}</div>
+      <div class="factor-row">${factorChips}</div>
+      <textarea class="item-input" data-action="text-input" data-side="${side}" rows="2" placeholder="พิมพ์ปัจจัย… กด Enter เพื่อบันทึก (Shift+Enter ขึ้นบรรทัดใหม่)"
+        style="border-color:${u.text?ci.color:'#e2e8f0'};">${esc(u.text)}</textarea>
+      <button type="button" class="add-btn ${u.text.trim()?'ready':''}" data-action="add-item" data-side="${side}"
+        style="background:${u.text.trim()?ci.color:'#e2e8f0'};color:${u.text.trim()?'white':'#94a3b8'};" ${u.text.trim()?'':'disabled'}>
+        ${ci.icon} เพิ่มใน${esc(ci.label)}
+      </button>
+      ${items.length ? `<div style="margin-top:12px;">${itemRows}</div>` : ""}
+    </div>`;
+}
+
+function renderInputTab(){
+  return renderInputSide("ife") + renderInputSide("efe");
+}
+
+function renderVoteTab(){
+  const allItems = [...state.ifeItems, ...state.efeItems];
+  const allNames = new Set(allItems.flatMap(i => (state.votes[i.id]||[]).map(v=>v.name)));
+  const voterCount = allNames.size;
+
+  if(!allItems.length){
+    return `<div class="empty-state"><div class="emoji">📋</div><div style="font-weight:700;margin-top:8px;">ยังไม่มีปัจจัย</div><div style="font-size:12px;margin-top:4px;">Facilitator กรอกปัจจัยในแท็บ ✏️ ก่อนนะครับ/ค่ะ</div></div>`;
+  }
+
+  if(ui.vote.done){
+    return `
+      <div style="text-align:center;padding:28px;">
+        <div style="font-size:56px;">🎉</div>
+        <div style="font-weight:800;font-size:18px;color:#15803d;margin-top:10px;">บันทึกแล้ว!</div>
+        <div style="font-size:13px;color:#64748b;margin-top:4px;">ขอบคุณ ${esc(ui.vote.lastName)} ครับ/ค่ะ</div>
+        <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:14px 24px;margin:14px 0;display:inline-block;">
+          <div style="font-size:12px;color:#64748b;">ผู้โหวตแล้ว</div>
+          <div style="font-size:44px;font-weight:900;color:#15803d;line-height:1;">${voterCount}</div>
+          <div style="font-size:12px;color:#64748b;">คน</div>
+        </div>
+        <button type="button" data-action="vote-next" style="display:block;width:100%;padding:13px;border:none;border-radius:12px;background:#1e3a5f;color:white;font-size:14px;font-weight:800;cursor:pointer;">โหวตคนถัดไป</button>
+      </div>`;
+  }
+
+  function section(title, items, cats){
+    if(!items.length) return "";
+    const rows = items.map((item, idx) => {
+      const c = cats.find(x=>x.key===item.catKey) || cats[0];
+      const r = ui.vote.ratings[item.id] || { rating:3, rawWeight:5 };
+      const already = ui.vote.name.trim() && (state.votes[item.id]||[]).some(v=>v.name===ui.vote.name.trim());
+      const rateBtns = [1,2,3,4,5].map(n => `
+        <button type="button" class="rate-btn" data-action="set-rating" data-id="${item.id}" data-val="${n}"
+          style="border-color:${r.rating===n?c.color:'#e2e8f0'};background:${r.rating===n?c.color:'white'};color:${r.rating===n?'white':'#94a3b8'};">${n}</button>`).join("");
+      return `
+        <div class="vote-item">
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <span style="color:#94a3b8;font-size:12px;font-weight:700;min-width:20px;">${idx+1}.</span>
+            <div>
+              <div style="font-size:13px;line-height:1.5;">${esc(item.text)}</div>
+              <div class="tag-row">
+                <span class="tag" style="background:${c.tag};color:${c.color};">${c.icon}${esc(c.label)}</span>
+                ${item.factor ? `<span class="tag plain">${esc(item.factor)}</span>` : ""}
+                ${already ? `<span class="tag" style="background:#f0fdf4;color:#15803d;">✓ โหวตแล้ว</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <div style="flex:2;min-width:160px;">
+              <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">คะแนน (1–5)</div>
+              <div class="rate-grid">${rateBtns}</div>
+            </div>
+            <div style="flex:1;min-width:90px;">
+              <div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px;">น้ำหนัก (1–10)</div>
+              <div class="weight-ctl">
+                <button type="button" class="wt-btn" data-action="dec-weight" data-id="${item.id}">−</button>
+                <span class="wt-val">${r.rawWeight}</span>
+                <button type="button" class="wt-btn" data-action="inc-weight" data-id="${item.id}">+</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    return `<div class="card"><div style="font-weight:800;font-size:13px;margin-bottom:12px;">${title}</div>${rows}</div>`;
+  }
+
+  const ready = ui.vote.name.trim();
+  return `
+    <div style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#1d4ed8;">
+      <strong>📌 วิธีให้คะแนน</strong> — คะแนน 1–5 (1=น้อยมาก → 5=มากที่สุด) | น้ำหนัก 1–10 ระบบ normalize ให้รวม=1.00 อัตโนมัติ | ผู้โหวตแล้ว <strong>${voterCount} คน</strong>
+    </div>
+    <div class="card">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">ชื่อผู้โหวต</div>
+      <input class="name-input" data-action="name-input" placeholder="ชื่อ-นามสกุล หรือรหัสพนักงาน…" value="${esc(ui.vote.name)}" autocomplete="off" spellcheck="false" />
+    </div>
+    ${section("🏠 ปัจจัยภายใน (IFE)", state.ifeItems, IFE_CATS)}
+    ${section("🌍 ปัจจัยภายนอก (EFE)", state.efeItems, EFE_CATS)}
+    <button type="button" class="submit-btn ${ready?'ready':''}" data-action="submit-votes" ${ready?'':'disabled'}>✅ บันทึกคะแนน</button>`;
+}
+
+function svgSpider(ifeCalc, efeCalc){
+  const size=260, cx=130, cy=130, R=90, n=ALL_CATS.length;
+  const angles = ALL_CATS.map((_,i)=>(i*2*Math.PI/n)-Math.PI/2);
+  const all = [...ifeCalc,...efeCalc];
+  const scores = ALL_CATS.map(c => { const its=all.filter(i=>i.catKey===c.key); return its.length?Math.min(mTotal(its)/5,1):0; });
+  const toXY=(a,r)=>({x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)});
+  const dataPath = scores.map((s,i)=>{ const p=toXY(angles[i],R*s); return `${i===0?"M":"L"}${p.x},${p.y}`; }).join(" ")+"Z";
+  let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  [.2,.4,.6,.8,1].forEach(lv=>{
+    const d=angles.map((a,i)=>{ const p=toXY(a,R*lv); return `${i===0?"M":"L"}${p.x},${p.y}`; }).join(" ")+"Z";
+    svg += `<path d="${d}" fill="none" stroke="#e2e8f0" stroke-width="1"/>`;
+  });
+  [.2,.4,.6,.8,1].forEach(lv=>{ svg += `<text x="${cx+3}" y="${cy-R*lv+4}" font-size="8" fill="#94a3b8">${(lv*5).toFixed(1)}</text>`; });
+  angles.forEach(a=>{ const e=toXY(a,R); svg += `<line x1="${cx}" y1="${cy}" x2="${e.x}" y2="${e.y}" stroke="#e2e8f0" stroke-width="1"/>`; });
+  svg += `<path d="${dataPath}" fill="rgba(30,58,95,0.15)" stroke="#1e3a5f" stroke-width="2.5"/>`;
+  scores.forEach((s,i)=>{ const p=toXY(angles[i],R*s); svg += `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${ALL_CATS[i].color}" stroke="white" stroke-width="2"/>`; });
+  ALL_CATS.forEach((c,i)=>{
+    const p=toXY(angles[i],R+28);
+    svg += `<text x="${p.x}" y="${p.y-7}" text-anchor="middle" font-size="11" font-weight="700" fill="${c.color}">${esc(c.label)}</text>`;
+    svg += `<text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-size="10" fill="#64748b">${fmt2(scores[i]*5)}</text>`;
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+function svgIEMatrix(ifeTotal, efeTotal){
+  const W=270,H=250,pL=40,pB=34,pT=16,pR=16,pw=W-pL-pR,ph=H-pT-pB;
+  const toX=v=>pL+(v/5)*pw, toY=v=>pT+((5-v)/5)*ph;
+  const zones=[
+    {l:"I",  s:"Grow",    c:"#15803d",b:"#dcfce7",x:[10/3,5],  y:[10/3,5]  },
+    {l:"II", s:"Grow",    c:"#15803d",b:"#dcfce7",x:[5/3,10/3],y:[10/3,5]  },
+    {l:"III",s:"Hold",    c:"#ca8a04",b:"#fef9c3",x:[0,5/3],   y:[10/3,5]  },
+    {l:"IV", s:"Grow",    c:"#15803d",b:"#dcfce7",x:[10/3,5],  y:[5/3,10/3]},
+    {l:"V",  s:"Hold",    c:"#ca8a04",b:"#fef9c3",x:[5/3,10/3],y:[5/3,10/3]},
+    {l:"VI", s:"Harvest", c:"#b91c1c",b:"#fee2e2",x:[0,5/3],   y:[5/3,10/3]},
+    {l:"VII",s:"Hold",    c:"#ca8a04",b:"#fef9c3",x:[10/3,5],  y:[0,5/3]   },
+    {l:"VIII",s:"Harvest",c:"#b91c1c",b:"#fee2e2",x:[5/3,10/3],y:[0,5/3]   },
+    {l:"IX", s:"Harvest", c:"#b91c1c",b:"#fee2e2",x:[0,5/3],   y:[0,5/3]   },
+  ];
+  const active = zones.find(z=>ifeTotal>=z.x[0]&&ifeTotal<=z.x[1]&&efeTotal>=z.y[0]&&efeTotal<=z.y[1]);
+  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  zones.forEach(z=>{
+    const x1=toX(z.x[0]),x2=toX(z.x[1]),y1=toY(z.y[1]),y2=toY(z.y[0]),on=active?.l===z.l&&ifeTotal>0&&efeTotal>0;
+    svg += `<rect x="${x1}" y="${y1}" width="${x2-x1}" height="${y2-y1}" fill="${on?z.b:'#f8fafc'}" stroke="${on?z.c:'#e2e8f0'}" stroke-width="${on?2.5:1}"/>`;
+    svg += `<text x="${(x1+x2)/2}" y="${(y1+y2)/2-5}" text-anchor="middle" font-size="12" font-weight="800" fill="${z.c}">${z.l}</text>`;
+    svg += `<text x="${(x1+x2)/2}" y="${(y1+y2)/2+8}" text-anchor="middle" font-size="8" fill="#94a3b8">${z.s}</text>`;
+  });
+  [5/3,10/3].forEach(v=>{
+    svg += `<line x1="${toX(v)}" y1="${pT}" x2="${toX(v)}" y2="${pT+ph}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+    svg += `<line x1="${pL}" y1="${toY(v)}" x2="${pL+pw}" y2="${toY(v)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+  });
+  svg += `<line x1="${pL}" y1="${pT}" x2="${pL}" y2="${pT+ph}" stroke="#334155" stroke-width="2"/>`;
+  svg += `<line x1="${pL}" y1="${pT+ph}" x2="${pL+pw}" y2="${pT+ph}" stroke="#334155" stroke-width="2"/>`;
+  [0,1,2,3,4,5].forEach(v=>{
+    svg += `<text x="${toX(v)}" y="${pT+ph+13}" text-anchor="middle" font-size="9" fill="#64748b">${v}</text>`;
+    svg += `<text x="${pL-6}" y="${toY(v)}" text-anchor="end" dominant-baseline="middle" font-size="9" fill="#64748b">${v}</text>`;
+  });
+  svg += `<text x="${pL+pw/2}" y="${H-2}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">IFE →</text>`;
+  svg += `<text x="9" y="${pT+ph/2}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155" transform="rotate(-90,9,${pT+ph/2})">EFE →</text>`;
+  if(ifeTotal>0&&efeTotal>0) svg += `<circle cx="${toX(ifeTotal)}" cy="${toY(efeTotal)}" r="10" fill="#1e3a5f" stroke="white" stroke-width="2.5"/>`;
+  svg += `</svg>`;
+
+  let badge = "";
+  if(active && ifeTotal>0 && efeTotal>0){
+    const stratText = active.s==="Grow" ? "Grow & Build — เติบโตเชิงรุก" : active.s==="Hold" ? "Hold & Maintain — รักษาและพัฒนา" : "Harvest & Divest — ลดต้นทุน";
+    badge = `<div style="background:${active.b};border:2px solid ${active.c};border-radius:10px;padding:8px 14px;margin-top:6px;text-align:center;">
+      <span style="font-weight:800;color:${active.c};font-size:13px;">Zone ${active.l} — </span>
+      <span style="font-size:12px;color:#374151;">${stratText}</span>
+    </div>`;
+  }
+  return `<div>${svg}${badge}</div>`;
+}
+
+function renderResultTab(){
+  const ifeCalc = aggregate(state.ifeItems, state.votes);
+  const efeCalc = aggregate(state.efeItems, state.votes);
+  const ifeTotal = mTotal(ifeCalc);
+  const efeTotal = mTotal(efeCalc);
+  const allNames = new Set([...state.ifeItems,...state.efeItems].flatMap(i=>(state.votes[i.id]||[]).map(v=>v.name)));
+  const voterCount = allNames.size;
+  const hasData = ifeCalc.some(i=>i.voteCount>0) || efeCalc.some(i=>i.voteCount>0);
+
+  const tows = ifeTotal>=THRESHOLD&&efeTotal>=THRESHOLD ? {key:"SO",title:"SO Strategy",desc:"ใช้จุดแข็งคว้าโอกาส",color:"#15803d",icon:"🚀"}
+             : ifeTotal>=THRESHOLD&&efeTotal<THRESHOLD  ? {key:"ST",title:"ST Strategy",desc:"ใช้จุดแข็งรับมืออุปสรรค",color:"#1d4ed8",icon:"🛡️"}
+             : ifeTotal<THRESHOLD &&efeTotal>=THRESHOLD ? {key:"WO",title:"WO Strategy",desc:"แก้จุดอ่อนเพื่อรับโอกาส",color:"#b45309",icon:"🔧"}
+             :                                            {key:"WT",title:"WT Strategy",desc:"ลดจุดอ่อนหลีกเลี่ยงอุปสรรค",color:"#b91c1c",icon:"⚠️"};
+
+  let html = "";
+  if(!hasData) html += `<div class="empty-state" style="margin-bottom:12px;"><div class="emoji">📊</div><div style="font-weight:600;margin-top:8px;">รอผลโหวต</div></div>`;
+
+  html += `<div class="metric-grid">`;
+  [{label:"IFE",sub:"ปัจจัยภายใน",score:ifeTotal,icon:"🏠",count:state.ifeItems.length},
+   {label:"EFE",sub:"ปัจจัยภายนอก",score:efeTotal,icon:"🌍",count:state.efeItems.length}].forEach(m=>{
+    const ip = getInterp(m.score);
+    html += `
+      <div class="metric-card">
+        <div style="font-size:22px;">${m.icon}</div>
+        <div style="font-weight:800;font-size:14px;">${m.label}</div>
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:8px;">${m.sub}</div>
+        <div style="font-size:36px;font-weight:900;color:${ip.color};line-height:1;">${fmt2(m.score)}</div>
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:8px;">/5.00 | เส้นแบ่ง ${THRESHOLD}</div>
+        <div style="background:#f1f5f9;border-radius:99px;height:10px;position:relative;margin-bottom:8px;">
+          <div style="background:${ip.color};border-radius:99px;height:10px;width:${(m.score/5)*100}%;"></div>
+          <div style="position:absolute;top:-4px;left:${(THRESHOLD/5)*100}%;width:2px;height:18px;background:#94a3b8;"></div>
+        </div>
+        <span style="background:${ip.color}22;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:700;color:${ip.color};">${ip.label}</span>
+        <div style="font-size:10px;color:#94a3b8;margin-top:6px;">${voterCount} คน | ${m.count} ปัจจัย</div>
+      </div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:2px;">🕸️ กราฟใยแมงมุม SWOT</div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">คะแนนถ่วงน้ำหนักแต่ละด้าน (สูงสุด 5.00)</div>
+    <div style="display:flex;justify-content:center;">${svgSpider(ifeCalc, efeCalc)}</div>
+  </div>`;
+
+  html += `<div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:2px;">📍 IE Matrix</div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">IFE=${fmt2(ifeTotal)} | EFE=${fmt2(efeTotal)}</div>
+    <div style="display:flex;justify-content:center;">${svgIEMatrix(ifeTotal, efeTotal)}</div>
+  </div>`;
+
+  // TOWS matrix
+  const cells = [
+    { rl:"🚀 โอกาส", rc:"#1d4ed8", rb:"#eff6ff", cells:[
+      { on: ifeTotal>=THRESHOLD&&efeTotal>=THRESHOLD, c:"#15803d", b:"#dcfce7", t:"SO Strategy", d:"ใช้จุดแข็งคว้าโอกาส" },
+      { on: ifeTotal<THRESHOLD&&efeTotal>=THRESHOLD,  c:"#b45309", b:"#fef9c3", t:"WO Strategy", d:"แก้จุดอ่อนรับโอกาส" },
+    ]},
+    { rl:"🛡️ อุปสรรค", rc:"#b45309", rb:"#fffbeb", cells:[
+      { on: ifeTotal>=THRESHOLD&&efeTotal<THRESHOLD, c:"#1d4ed8", b:"#dbeafe", t:"ST Strategy", d:"ใช้จุดแข็งสู้อุปสรรค" },
+      { on: ifeTotal<THRESHOLD&&efeTotal<THRESHOLD,  c:"#b91c1c", b:"#fee2e2", t:"WT Strategy", d:"ลดจุดอ่อนหลีกอุปสรรค" },
+    ]},
+  ];
+  let towsGrid = `<div style="background:#f8fafc;border-radius:8px;"></div>`;
+  [{l:"💪 จุดแข็ง",c:"#15803d",b:"#f0fdf4"},{l:"⚠️ จุดอ่อน",c:"#b91c1c",b:"#fef2f2"}].forEach(h=>{
+    towsGrid += `<div style="background:${h.b};border-radius:8px;padding:8px 6px;text-align:center;"><div style="font-size:11px;font-weight:800;color:${h.c};">${h.l}</div></div>`;
+  });
+  cells.forEach(row=>{
+    towsGrid += `<div style="background:${row.rb};border-radius:8px;padding:6px;display:flex;align-items:center;justify-content:center;"><div style="font-size:11px;font-weight:800;color:${row.rc};text-align:center;">${row.rl}</div></div>`;
+    row.cells.forEach(cell=>{
+      towsGrid += `<div style="background:${cell.on?cell.b:'#f8fafc'};border-radius:8px;padding:10px;border:2px solid ${cell.on?cell.c:'#e2e8f0'};">
+        <div style="font-weight:800;font-size:12px;color:${cell.on?cell.c:'#cbd5e1'};">${cell.t}</div>
+        <div style="font-size:11px;color:${cell.on?'#374151':'#e2e8f0'};margin-top:3px;">${cell.d}</div>
+        ${cell.on ? `<div style="margin-top:5px;background:${cell.c};border-radius:5px;padding:2px 7px;display:inline-block;font-size:10px;color:white;font-weight:700;">✓ แนะนำ</div>` : ""}
+      </div>`;
+    });
+  });
+
+  html += `<div class="card">
+    <div style="font-weight:800;font-size:14px;margin-bottom:10px;">🎯 TOWS Matrix</div>
+    <div style="display:grid;grid-template-columns:60px 1fr 1fr;gap:4px;">${towsGrid}</div>
+    <div style="margin-top:10px;background:${tows.color}15;border:2px solid ${tows.color};border-radius:10px;padding:10px 14px;text-align:center;">
+      <div style="font-weight:800;font-size:15px;color:${tows.color};">${tows.icon} ${tows.title}</div>
+      <div style="font-size:12px;color:#374151;margin-top:2px;">${tows.desc}</div>
+    </div>
+  </div>`;
+
+  // Detail tables
+  [{label:"🏠 IFE",items:ifeCalc,cats:IFE_CATS,total:ifeTotal},{label:"🌍 EFE",items:efeCalc,cats:EFE_CATS,total:efeTotal}].forEach(({label,items,cats,total})=>{
+    if(!items.length) return;
+    const sorted = [...items].sort((a,b)=>b.weighted-a.weighted);
+    const rows = sorted.map(item=>{
+      const c = cats.find(x=>x.key===item.catKey) || cats[0];
+      return `<div class="table-row">
+        <div>
+          <div style="font-size:12px;line-height:1.4;">${esc(item.text)}</div>
+          <div class="tag-row"><span class="tag" style="background:${c.tag};color:${c.color};">${esc(c.label)}</span>${item.factor?`<span class="tag plain">${esc(item.factor)}</span>`:""}</div>
+        </div>
+        <div style="text-align:center;font-size:11px;color:#64748b;">${item.voteCount}</div>
+        <div style="text-align:center;font-size:12px;font-weight:700;color:${c.color};">${fmt2(item.avgRating)}</div>
+        <div style="text-align:center;font-size:12px;font-weight:700;color:#1e3a5f;">${fmt2(item.avgNormW)}</div>
+        <div style="text-align:center;font-size:13px;font-weight:900;">${fmt2(item.weighted)}</div>
+      </div>`;
+    }).join("");
+    const ip = getInterp(total);
+    html += `<div class="card">
+      <div style="font-weight:800;font-size:13px;margin-bottom:10px;">${label} — ตารางปัจจัย</div>
+      <div class="table-head"><div>ปัจจัย</div><div>โหวต</div><div>Rating</div><div>Weight</div><div>Score</div></div>
+      ${rows}
+      <div style="display:grid;grid-template-columns:1fr 36px 52px 52px 52px;gap:3px;margin-top:8px;background:#1e3a5f;border-radius:8px;padding:8px 4px;">
+        <div style="font-size:12px;font-weight:800;color:white;padding-left:4px;">รวม</div><div></div><div></div>
+        <div style="text-align:center;font-size:11px;font-weight:800;color:#93c5fd;">${fmt2(items.reduce((s,i)=>s+i.avgNormW,0))}</div>
+        <div style="text-align:center;font-size:16px;font-weight:900;color:${total>=THRESHOLD?'#4ade80':'#f87171'};">${fmt2(total)}</div>
+      </div>
+      <div style="margin-top:6px;background:${ip.color}15;border-radius:8px;padding:5px 10px;display:flex;justify-content:space-between;">
+        <span style="font-size:11px;color:#64748b;">ผลการตีความ</span>
+        <span style="font-size:12px;font-weight:700;color:${ip.color};">${ip.label}</span>
+      </div>
+    </div>`;
+  });
+
+  return html;
+}
+
+function renderHistoryTab(){
+  const allNames = [...new Set([...state.ifeItems,...state.efeItems].flatMap(i=>(state.votes[i.id]||[]).map(v=>v.name)))];
+  let html = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <div style="font-weight:800;font-size:14px;">📜 ประวัติการกรอกทั้งหมด (${state.history.length})</div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-green" data-action="export-csv" style="border-radius:8px;">📥 Export CSV ทั้งหมด</button>
+        <button type="button" data-action="clear-all" style="padding:5px 12px;border:1.5px solid #fca5a5;border-radius:8px;background:white;color:#b91c1c;font-size:12px;font-weight:700;cursor:pointer;">🗑️ ล้างทั้งหมด</button>
+      </div>
+    </div>
+    <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:11px;color:#15803d;">
+      💡 ไฟล์ CSV มี 4 ส่วน: สรุปคะแนนทุกปัจจัย, คะแนนดิบทุกคน, รายชื่อผู้กรอกทั้งหมด, และประวัติการกรอก — เปิดด้วย Excel ได้ทันที
+    </div>
+    <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;">ข้อมูลนี้บันทึกถาวรบนเซิร์ฟเวอร์กลาง ทุกเครื่องเห็นเหมือนกัน</div>`;
+
+  if(!state.history.length){
+    html += `<div style="text-align:center;color:#94a3b8;padding:24px;font-size:13px;">ยังไม่มีประวัติ</div>`;
+  } else {
+    html += state.history.map(h => `
+      <div class="history-row">
+        <div style="font-size:10px;color:#94a3b8;min-width:52px;flex-shrink:0;padding-top:2px;">${new Date(h.ts).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"})}</div>
+        <span class="tag" style="background:#eff6ff;color:#1d4ed8;flex-shrink:0;">${esc(h.action)}</span>
+        <span style="font-size:12px;color:#334155;flex:1;word-break:break-word;">${esc(h.detail)}</span>
+      </div>`).join("");
+  }
+  html += `</div>`;
+
+  if(allNames.length){
+    html += `<div class="card">
+      <div style="font-weight:800;font-size:14px;margin-bottom:10px;">👥 รายชื่อผู้โหวต (${allNames.length} คน)</div>
+      ${allNames.map((name,i)=>`
+        <div class="voter-row">
+          <div class="voter-avatar">${i+1}</div>
+          <span style="font-size:13px;color:#334155;">${esc(name)}</span>
+        </div>`).join("")}
+    </div>`;
+  }
+  return html;
+}
+
+// ── Main render ──────────────────────────────────────────────────────────────
+function render(){
+  const allNames = new Set([...state.ifeItems,...state.efeItems].flatMap(i=>(state.votes[i.id]||[]).map(v=>v.name)));
+  document.getElementById("voterCountPill").textContent = allNames.size;
+  document.getElementById("itemCountPill").textContent = state.ifeItems.length + state.efeItems.length;
+
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab===currentTab));
+
+  const container = document.getElementById("container");
+  if(loading){
+    container.innerHTML = `<div class="loading-screen"><div style="text-align:center;"><div style="font-size:40px;">⏳</div><div style="color:#64748b;margin-top:8px;">กำลังโหลดข้อมูล…</div></div></div>`;
+    return;
+  }
+
+  if(currentTab==="input") container.innerHTML = renderInputTab();
+  else if(currentTab==="vote") container.innerHTML = renderVoteTab();
+  else if(currentTab==="result") container.innerHTML = renderResultTab();
+  else if(currentTab==="history") container.innerHTML = renderHistoryTab();
+
+  attachContainerListeners();
+}
+
+// ── Event delegation ─────────────────────────────────────────────────────────
+function attachContainerListeners(){
+  const c = document.getElementById("container");
+
+  c.querySelectorAll('[data-action="set-cat"]').forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const side = el.dataset.side;
+      ui.input[side].cat = el.dataset.cat;
+      ui.input[side].factor = "";
+      render();
+    });
+  });
+  c.querySelectorAll('[data-action="set-factor"]').forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const side = el.dataset.side;
+      const f = el.dataset.factor;
+      ui.input[side].factor = ui.input[side].factor === f ? "" : f;
+      render();
+    });
+  });
+  c.querySelectorAll('[data-action="text-input"]').forEach(el=>{
+    el.addEventListener("input", ()=>{ ui.input[el.dataset.side].text = el.value; updateAddButtonState(el.dataset.side); });
+    el.addEventListener("keydown", (e)=>{
+      if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); addItem(el.dataset.side); }
+    });
+  });
+  c.querySelectorAll('[data-action="add-item"]').forEach(el=>{
+    el.addEventListener("click", ()=> addItem(el.dataset.side));
+  });
+  c.querySelectorAll('[data-action="delete-item"]').forEach(el=>{
+    el.addEventListener("click", ()=> deleteItem(el.dataset.id));
+  });
+
+  const nameInput = c.querySelector('[data-action="name-input"]');
+  if(nameInput){
+    nameInput.addEventListener("input", ()=>{ ui.vote.name = nameInput.value; updateSubmitButtonState(); });
+  }
+  c.querySelectorAll('[data-action="set-rating"]').forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const id = el.dataset.id, val = Number(el.dataset.val);
+      const prev = ui.vote.ratings[id] || { rating:3, rawWeight:5 };
+      ui.vote.ratings[id] = { rating: val, rawWeight: prev.rawWeight };
+      render();
+    });
+  });
+  c.querySelectorAll('[data-action="inc-weight"]').forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const id = el.dataset.id;
+      const prev = ui.vote.ratings[id] || { rating:3, rawWeight:5 };
+      ui.vote.ratings[id] = { rating: prev.rating, rawWeight: Math.min(10, prev.rawWeight+1) };
+      render();
+    });
+  });
+  c.querySelectorAll('[data-action="dec-weight"]').forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const id = el.dataset.id;
+      const prev = ui.vote.ratings[id] || { rating:3, rawWeight:5 };
+      ui.vote.ratings[id] = { rating: prev.rating, rawWeight: Math.max(1, prev.rawWeight-1) };
+      render();
+    });
+  });
+  const submitBtn = c.querySelector('[data-action="submit-votes"]');
+  if(submitBtn) submitBtn.addEventListener("click", submitVotes);
+  const nextBtn = c.querySelector('[data-action="vote-next"]');
+  if(nextBtn) nextBtn.addEventListener("click", ()=>{
+    ui.vote.name = ""; ui.vote.ratings = {}; ui.vote.done = false;
+    render();
+  });
+
+  const exportBtnInline = c.querySelector('[data-action="export-csv"]');
+  if(exportBtnInline) exportBtnInline.addEventListener("click", exportCSV);
+  const clearBtn = c.querySelector('[data-action="clear-all"]');
+  if(clearBtn) clearBtn.addEventListener("click", clearAll);
+}
+
+function updateAddButtonState(side){
+  // lightweight: just re-render (cheap enough at this scale)
+  render();
+  // restore focus to textarea after re-render
+  const ta = document.querySelector(`textarea[data-side="${side}"]`);
+  if(ta){ ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }
+}
+function updateSubmitButtonState(){
+  render();
+  const inp = document.querySelector('[data-action="name-input"]');
+  if(inp){ inp.focus(); inp.selectionStart = inp.selectionEnd = inp.value.length; }
+}
+
+// ── Tabs / header buttons ────────────────────────────────────────────────────
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{ currentTab = btn.dataset.tab; render(); });
+});
+document.getElementById("exportBtn").addEventListener("click", exportCSV);
+document.getElementById("syncBtn").addEventListener("click", async ()=>{
+  document.getElementById("syncBtn").textContent = "⏳ กำลังซิงค์…";
+  await refreshData();
+  document.getElementById("syncBtn").textContent = "✅ ซิงค์แล้ว";
+  setTimeout(()=>{ document.getElementById("syncBtn").textContent = "💾 Sync"; }, 1200);
+});
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+refreshData();
+startPolling();
+</script>
+</body>
+</html>
